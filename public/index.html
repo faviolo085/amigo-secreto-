@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101713">
+  <title>Amigo Secreto — Sorteo privado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Amigo Secreto inicio"><span class="brand-mark">✳</span> AMIGO SECRETO</a>
+      <span class="top-note"><span class="live-dot"></span> SORTEO PRIVADO</span>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow"><span>✦</span> EDICIÓN NAVIDEÑA 2026</div>
+      <h1>Un regalo.<br><em>Una sorpresa.</em></h1>
+      <p class="hero-copy">Seis amigos, seis regalos y un secreto que nadie más tiene que conocer.</p>
+      <div class="ornament"><span></span><b>✳</b><span></span></div>
+    </section>
+
+    <section class="panel" id="create-panel">
+      <div class="panel-heading">
+        <div><div class="step-label">PASO 01</div><h2>Crear el sorteo</h2></div>
+        <span class="count-pill">6 PARTICIPANTES</span>
+      </div>
+      <p class="muted">Confirma los nombres. Cada persona se registrará por separado con su propio PIN.</p>
+      <div class="name-grid" id="name-list">
+        <label class="name-field"><span>01</span><input value="Justin" maxlength="24" aria-label="Participante 1"></label>
+        <label class="name-field"><span>02</span><input value="Fabio" maxlength="24" aria-label="Participante 2"></label>
+        <label class="name-field"><span>03</span><input value="Jenny" maxlength="24" aria-label="Participante 3"></label>
+        <label class="name-field"><span>04</span><input value="Renato" maxlength="24" aria-label="Participante 4"></label>
+        <label class="name-field"><span>05</span><input value="Edison" maxlength="24" aria-label="Participante 5"></label>
+        <label class="name-field"><span>06</span><input value="Carla" maxlength="24" aria-label="Participante 6"></label>
+      </div>
+      <button class="button button-primary" id="create-btn">Crear sorteo privado <span>↗</span></button>
+      <p class="microcopy">El organizador también participa. No existe una pantalla para consultar todos los resultados.</p>
+    </section>
+
+    <section class="panel hidden" id="room-panel">
+      <div class="success-icon">✓</div>
+      <div class="step-label">SORTEO CREADO</div>
+      <h2>Comparte el código</h2>
+      <p class="muted">Envía este código al grupo. Cada participante debe entrar desde su propio celular y registrarse con su nombre y un PIN que solo él conozca.</p>
+      <div class="room-code-wrap"><div class="room-code" id="room-code">———</div><button class="copy-btn" id="copy-code" aria-label="Copiar código">Copiar</button></div>
+      <div class="share-line"><span id="share-url"></span><button class="text-button" id="copy-link">Copiar enlace</button></div>
+      <div class="progress-block"><div class="progress-top"><b>Participantes registrados</b><span id="progress-count">0 de 6</span></div><div class="progress-track"><div id="progress-bar"></div></div></div>
+      <p class="microcopy">No compartas tu PIN. El sorteo se activa automáticamente cuando se registren los seis.</p>
+      <button class="button button-secondary" id="go-login">Soy participante, entrar</button>
+    </section>
+
+    <section class="panel" id="join-panel">
+      <div class="panel-heading"><div><div class="step-label">PASO 02</div><h2>Entrar al sorteo</h2></div><span class="lock-icon">⌑</span></div>
+      <p class="muted">Escribe el código que compartió el organizador, tu nombre y crea un PIN personal.</p>
+      <form id="join-form">
+        <label class="input-label">CÓDIGO DEL SORTEO<input id="join-code" placeholder="Ej. A7K9Q2" maxlength="8" autocomplete="off" required></label>
+        <label class="input-label">TU NOMBRE<select id="join-name" required><option value="">Primero ingresa el código</option></select></label>
+        <label class="input-label">CREA TU PIN SECRETO<input id="join-pin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Mínimo 4 caracteres" required></label>
+        <button class="button button-primary" type="submit">Registrarme <span>↗</span></button>
+      </form>
+      <div class="divider"><span>¿YA TE REGISTRASTE?</span></div>
+      <button class="button button-secondary" id="show-login">Entrar y descubrir mi amigo</button>
+    </section>
+
+    <section class="panel hidden" id="login-panel">
+      <div class="panel-heading"><div><div class="step-label">ACCESO PERSONAL</div><h2>Tu secreto te espera</h2></div><span class="lock-icon">⌑</span></div>
+      <form id="login-form">
+        <label class="input-label">CÓDIGO DEL SORTEO<input id="login-code" placeholder="Código de 6 caracteres" maxlength="8" required></label>
+        <label class="input-label">TU NOMBRE<select id="login-name" required><option value="">Ingresa primero el código</option></select></label>
+        <label class="input-label">TU PIN<input id="login-pin" type="password" inputmode="numeric" placeholder="Tu PIN personal" required></label>
+        <button class="button button-primary" type="submit">Descubrir mi amigo <span>↗</span></button>
+      </form>
+      <button class="text-button back-button" id="back-join">← Volver al registro</button>
+    </section>
+
+    <section class="panel hidden reveal-panel" id="result-panel">
+      <div class="reveal-spark">✳</div>
+      <div class="step-label">TU AMIGO SECRETO ES</div>
+      <h2 id="recipient-name">Alguien especial</h2>
+      <p class="muted">Tu misión es hacerle sonreír. 🤫 No reveles este nombre a nadie.</p>
+      <div class="secret-stamp">ESTE ES TU SECRETO · NO COMPARTIR</div>
+      <button class="button button-secondary" id="logout-btn">Cerrar mi resultado</button>
+    </section>
+
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+    <footer><span>HECHO PARA COMPARTIR MOMENTOS</span><b>✳</b><span>2026</span></footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

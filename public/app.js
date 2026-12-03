@@ -1,0 +1,22 @@
+const $ = (s) => document.querySelector(s);
+const panels = ["#create-panel","#room-panel","#join-panel","#login-panel","#result-panel"];
+let currentRoom = "";
+function showPanel(id){panels.forEach(p=>$(p).classList.add("hidden"));$(id).classList.remove("hidden");}
+function notice(msg){const n=$("#notice");n.textContent=msg;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),3000)}
+async function api(action,data={}){const r=await fetch("/.netlify/functions/api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...data})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Ocurrió un error");return d}
+function getNames(){return [...document.querySelectorAll("#name-list input")].map(x=>x.value.trim())}
+function setCodeFields(code){$("#join-code").value=code;$("#login-code").value=code;currentRoom=code}
+async function updateRoster(code,selectId){const d=await api("status",{code});const sel=$(selectId);sel.innerHTML='<option value="">Selecciona tu nombre</option>';d.names.forEach(n=>{const o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o)});return d}
+$("#create-btn").addEventListener("click",async()=>{try{const names=getNames();if(names.some(n=>!n))throw Error("Completa los seis nombres.");if(new Set(names.map(n=>n.toLocaleLowerCase())).size!==6)throw Error("Los nombres deben ser distintos.");const b=$("#create-btn");b.disabled=true;b.textContent="Creando sorteo…";const d=await api("create",{names});setCodeFields(d.code);$("#room-code").textContent=d.code;$("#share-url").textContent=`${location.origin}/?room=${encodeURIComponent(d.code)}`;$("#progress-count").textContent="0 de 6";showPanel("#room-panel");startPolling(d.code);}catch(e){notice(e.message)}finally{$("#create-btn").disabled=false;$("#create-btn").innerHTML='Crear sorteo privado <span>↗</span>'}});
+async function startPolling(code){const refresh=async()=>{try{const d=await api("status",{code});$("#progress-count").textContent=`${d.count} de 6`;$("#progress-bar").style.width=`${d.count/6*100}%`;if(d.ready){notice("¡Los seis están dentro! El sorteo ya está listo.");clearInterval(window.roomPoll)}}catch(e){clearInterval(window.roomPoll)}};await refresh();window.roomPoll=setInterval(refresh,7000)}
+$("#copy-code").onclick=()=>{navigator.clipboard.writeText($("#room-code").textContent);notice("Código copiado")};
+$("#copy-link").onclick=()=>{navigator.clipboard.writeText(`${location.origin}/?room=${encodeURIComponent($("#room-code").textContent)}`);notice("Enlace de invitación copiado")};
+$("#go-login").onclick=()=>{showPanel("#login-panel");$("#login-code").value=currentRoom};
+$("#show-login").onclick=()=>{showPanel("#login-panel");if(currentRoom)$("#login-code").value=currentRoom};
+$("#back-join").onclick=()=>showPanel("#join-panel");
+$("#join-code").addEventListener("change",async()=>{try{await updateRoster($("#join-code").value.trim().toUpperCase(),"#join-name")}catch(e){notice(e.message)}});
+$("#login-code").addEventListener("change",async()=>{try{await updateRoster($("#login-code").value.trim().toUpperCase(),"#login-name")}catch(e){notice(e.message)}});
+$("#join-form").addEventListener("submit",async e=>{e.preventDefault();try{const code=$("#join-code").value.trim().toUpperCase(),name=$("#join-name").value,pin=$("#join-pin").value;const d=await api("join",{code,name,pin});setCodeFields(code);$("#join-pin").value="";notice(d.ready?"¡Ya están todos! Entra para descubrir tu amigo.":"Registro completado. ¡Tu secreto está a salvo!");showPanel("#login-panel");$("#login-name").value=name;await updateRoster(code,"#login-name")}catch(err){notice(err.message)}});
+$("#login-form").addEventListener("submit",async e=>{e.preventDefault();try{const code=$("#login-code").value.trim().toUpperCase(),name=$("#login-name").value,pin=$("#login-pin").value;const d=await api("reveal",{code,name,pin});$("#recipient-name").textContent=d.recipient;$("#login-pin").value="";showPanel("#result-panel")}catch(err){notice(err.message)}});
+$("#logout-btn").onclick=()=>{showPanel("#login-panel");$("#recipient-name").textContent="Alguien especial";notice("Resultado oculto en esta pantalla.")};
+const params=new URLSearchParams(location.search);const invite=params.get("room");if(invite){setCodeFields(invite.toUpperCase());$("#join-code").value=invite.toUpperCase();updateRoster(invite.toUpperCase(),"#join-name").catch(()=>{});showPanel("#join-panel")}
